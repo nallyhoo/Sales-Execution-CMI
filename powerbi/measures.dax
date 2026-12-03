@@ -1,0 +1,32 @@
+// Add these individually as measures, after naming the query/table Visits.
+// Every photo/album is currently a candidate check-in, not a verified depot visit.
+Total Check-ins = COALESCE(DISTINCTCOUNT(Visits[visit_id]), 0)
+
+Active Salespeople =
+COUNTROWS(FILTER(VALUES(Visits[sender_id]), NOT ISBLANK(Visits[sender_id]) && Visits[sender_id] <> ""))
+
+Visits with GPS =
+CALCULATE([Total Check-ins], FILTER(Visits, NOT ISBLANK(Visits[latitude]) && NOT ISBLANK(Visits[longitude])))
+
+Missing GPS = [Total Check-ins] - [Visits with GPS]
+
+GPS Coverage = DIVIDE([Visits with GPS], [Total Check-ins], 0)
+
+GPS Needs Review = CALCULATE([Total Check-ins], Visits[gps_status] = "shared_pin_review")
+
+Classified Depot Visits = CALCULATE([Total Check-ins], Visits[outlet_type] = "Depot")
+
+Classified Non-depot Visits = CALCULATE([Total Check-ins], Visits[outlet_type] = "Non-depot")
+
+Unclassified Visits = CALCULATE([Total Check-ins], Visits[outlet_type] = "Unclassified")
+
+Visited Provinces =
+COUNTROWS(FILTER(VALUES(Visits[province]), NOT ISBLANK(Visits[province]) && Visits[province] <> ""))
+
+// UTC+7 Cambodia. Keep SyncStatus disconnected from Visits.
+// Use MIN so the card reflects the oldest successful group sync, not just the newest.
+Oldest Group Sync (ICT) =
+VAR Stamp = MIN(SyncStatus[last_success_utc])
+RETURN IF(NOT ISBLANK(Stamp), Stamp + TIME(7, 0, 0))
+
+Groups Synced = COUNTROWS(SyncStatus)

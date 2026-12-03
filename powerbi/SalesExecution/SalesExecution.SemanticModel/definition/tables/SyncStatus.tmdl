@@ -1,0 +1,53 @@
+table SyncStatus
+	lineageTag: 2dc570ab-280c-5f5c-9736-be117cadf977
+
+	column group_id
+		dataType: string
+		lineageTag: 62861fbc-3772-57e4-8605-563509b27a44
+		summarizeBy: none
+		sourceColumn: group_id
+
+	column group_name
+		dataType: string
+		lineageTag: 39994b0e-54e9-5564-b2df-424b7d89ecbd
+		summarizeBy: none
+		sourceColumn: group_name
+
+	column last_success_utc
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 8655a0c1-1e0b-5878-bb3a-01ae52e5d3a8
+		summarizeBy: none
+		sourceColumn: last_success_utc
+
+	column window_start_utc
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 65439026-20fc-5165-8175-d09fceb967b3
+		summarizeBy: none
+		sourceColumn: window_start_utc
+
+	column window_end_utc
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: fc833050-9fb9-574c-ac09-898204a2df4b
+		summarizeBy: none
+		sourceColumn: window_end_utc
+
+	column visits_in_window
+		dataType: int64
+		lineageTag: 83da5c1b-e2fe-536b-95c2-addbf89117b2
+		summarizeBy: none
+		sourceColumn: visits_in_window
+
+	partition SyncStatus = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(SourceFolder & "\sync_state.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(EmptyToNull, {{"group_id", type text}, {"group_name", type text}, {"last_success_utc", type datetime}, {"window_start_utc", type datetime}, {"window_end_utc", type datetime}, {"visits_in_window", Int64.Type}}, "en-US")
+				in
+				    Types
+

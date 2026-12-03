@@ -1,0 +1,249 @@
+table Visits
+	lineageTag: 18009d5d-d47f-5df7-8702-badb2a7a274a
+
+	measure 'Total Check-ins' = COALESCE(DISTINCTCOUNT(Visits[visit_id]), 0)
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: e9226ee0-b5a8-4e53-b6b2-b6932de9ca24
+
+	measure 'Active Salespeople' = COUNTROWS(FILTER(VALUES(Visits[sender_id]), NOT ISBLANK(Visits[sender_id]) && Visits[sender_id] <> ""))
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: a8300f9c-4b19-4faa-b480-eb159bd2d376
+
+	measure 'Visits with GPS' = CALCULATE([Total Check-ins], FILTER(Visits, NOT ISBLANK(Visits[latitude]) && NOT ISBLANK(Visits[longitude])))
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 929b6738-ba85-48a1-82c6-98bcbf50cb5f
+
+	measure 'Missing GPS' = [Total Check-ins] - [Visits with GPS]
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 488339c3-8025-4768-b852-ba888f5111f6
+
+	measure 'GPS Coverage' = DIVIDE([Visits with GPS], [Total Check-ins], 0)
+		formatString: 0.0%
+		displayFolder: Sales execution
+		lineageTag: 4f406d8a-189c-4820-8eaf-bb44bdd20e82
+
+	measure 'GPS Needs Review' = CALCULATE([Total Check-ins], Visits[gps_status] = "shared_pin_review")
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 7d793133-2c29-43ae-acac-d05131a2e7c3
+
+	measure 'Classified Depot Visits' = CALCULATE([Total Check-ins], Visits[outlet_type] = "Depot")
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: bc9a7e31-0e90-444c-9013-2d4236a91f90
+
+	measure 'Classified Non-depot Visits' = CALCULATE([Total Check-ins], Visits[outlet_type] = "Non-depot")
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 25bc21db-693d-4995-8edc-cfefe96de99d
+
+	measure 'Unclassified Visits' = CALCULATE([Total Check-ins], Visits[outlet_type] = "Unclassified")
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 4879bdae-0b7b-4520-adfc-7180e8b99089
+
+	measure 'Visited Provinces' = COUNTROWS(FILTER(VALUES(Visits[province]), NOT ISBLANK(Visits[province]) && Visits[province] <> ""))
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: d5746252-078c-4c0b-bf4e-fcc65cd255fe
+
+	measure 'Oldest Group Sync (ICT)' =
+			VAR Stamp = MIN(SyncStatus[last_success_utc])
+			RETURN IF(NOT ISBLANK(Stamp), Stamp + TIME(7, 0, 0))
+		formatString: yyyy-MM-dd HH:mm
+		displayFolder: Sales execution
+		lineageTag: 7aa23980-ca1c-48f9-a5d2-85930655a079
+
+	measure 'Groups Synced' = COUNTROWS(SyncStatus)
+		formatString: #,0
+		displayFolder: Sales execution
+		lineageTag: 7dcd6b16-1c51-4d91-a73b-bb2f7507869c
+
+	column visit_id
+		dataType: string
+		lineageTag: c9bf7c53-53f8-538c-82be-23104e507acf
+		summarizeBy: none
+		sourceColumn: visit_id
+
+	column group_id
+		dataType: string
+		lineageTag: fcae13d5-b6b2-576c-88e6-afbc40bab345
+		summarizeBy: none
+		sourceColumn: group_id
+
+	column group_name
+		dataType: string
+		lineageTag: d4fe5db7-370f-55d9-a554-dcc3450e207b
+		summarizeBy: none
+		sourceColumn: group_name
+
+	column region
+		dataType: int64
+		lineageTag: 3d61b093-d564-5a06-9553-2f3b25ae628f
+		summarizeBy: none
+		sourceColumn: region
+
+	column sender_id
+		dataType: string
+		lineageTag: 89f10383-59c2-50ef-a954-7397d6396849
+		summarizeBy: none
+		sourceColumn: sender_id
+
+	column salesman
+		dataType: string
+		lineageTag: db396b4b-9ecc-5b17-b312-cbfe0fdcbf4e
+		summarizeBy: none
+		sourceColumn: salesman
+
+	column message_id
+		dataType: string
+		lineageTag: c98d744c-5907-5606-8daa-e0688e00f864
+		summarizeBy: none
+		sourceColumn: message_id
+
+	column visit_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 27ce0cb2-00a0-5bba-a6a8-c2db33986d3d
+		summarizeBy: none
+		sourceColumn: visit_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column visit_time_local
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 14db606c-3d37-52a1-8a5e-20f75394a381
+		summarizeBy: none
+		sourceColumn: visit_time_local
+
+	column visit_time_utc
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 553d4668-da8d-5088-a83b-c7e48b31eeb3
+		summarizeBy: none
+		sourceColumn: visit_time_utc
+
+	column depot
+		dataType: string
+		lineageTag: 747fae2a-f1f0-51e0-9920-dde5b4b2b3ed
+		summarizeBy: none
+		sourceColumn: depot
+
+	column contact
+		dataType: string
+		lineageTag: ab0d3414-3135-5b45-979b-bd83963e0377
+		summarizeBy: none
+		sourceColumn: contact
+
+	column latitude
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 10fff5e5-bf4e-587d-9615-d254c273592a
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 557a8229-b507-5cb8-99c2-80962436343c
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column location_time_local
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 6d706591-f9da-5e4b-a933-a51efce7e316
+		summarizeBy: none
+		sourceColumn: location_time_local
+
+	column location_message_id
+		dataType: string
+		lineageTag: 31e68bc2-d5b7-5b7f-b083-e8d8151f3617
+		summarizeBy: none
+		sourceColumn: location_message_id
+
+	column gps_match_seconds
+		dataType: int64
+		lineageTag: 2459bb97-6dd0-58e1-a235-a593572f635b
+		summarizeBy: none
+		sourceColumn: gps_match_seconds
+
+	column gps_status
+		dataType: string
+		lineageTag: 24958b19-fdf3-5292-bbee-3ad53e7e2043
+		summarizeBy: none
+		sourceColumn: gps_status
+
+	column photo_count
+		dataType: int64
+		lineageTag: e70f35dd-8804-5998-b1e6-015ebeaee22d
+		summarizeBy: none
+		sourceColumn: photo_count
+
+	column blank_depot_reason
+		dataType: string
+		lineageTag: d6718d31-37e7-5a90-b0a8-efa2adca9207
+		summarizeBy: none
+		sourceColumn: blank_depot_reason
+
+	column employee_id
+		dataType: string
+		lineageTag: c2398a32-2f06-5527-bce4-e47ba4ce71f6
+		summarizeBy: none
+		sourceColumn: employee_id
+
+	column bu
+		dataType: string
+		lineageTag: 0014f8de-650c-557a-ab99-ee89bd37763b
+		summarizeBy: none
+		sourceColumn: bu
+
+	column province
+		dataType: string
+		lineageTag: f9b7d87d-f27b-550f-9baa-870e3ef2fb6b
+		summarizeBy: none
+		sourceColumn: province
+
+	column district
+		dataType: string
+		lineageTag: d233e81b-54f4-594a-a58d-080c612daa17
+		summarizeBy: none
+		sourceColumn: district
+
+	column commune
+		dataType: string
+		lineageTag: a3405aac-b420-5541-9586-6f472dfd3986
+		summarizeBy: none
+		sourceColumn: commune
+
+	column outlet_type
+		dataType: string
+		lineageTag: 39ae867c-3a34-549b-bbe0-d8c759ad72ff
+		summarizeBy: none
+		sourceColumn: outlet_type
+
+	column updated_at_utc
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 54696d24-c72d-55ff-b4d6-9baee7375c25
+		summarizeBy: none
+		sourceColumn: updated_at_utc
+
+	partition Visits = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(SourceFolder & "\sales_visits.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    EmptyToNull = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				    Types = Table.TransformColumnTypes(EmptyToNull, {{"visit_id", type text}, {"group_id", type text}, {"group_name", type text}, {"region", Int64.Type}, {"sender_id", type text}, {"salesman", type text}, {"message_id", type text}, {"visit_date", type date}, {"visit_time_local", type datetime}, {"visit_time_utc", type datetime}, {"depot", type text}, {"contact", type text}, {"latitude", type number}, {"longitude", type number}, {"location_time_local", type datetime}, {"location_message_id", type text}, {"gps_match_seconds", Int64.Type}, {"gps_status", type text}, {"photo_count", Int64.Type}, {"blank_depot_reason", type text}, {"employee_id", type text}, {"bu", type text}, {"province", type text}, {"district", type text}, {"commune", type text}, {"outlet_type", type text}, {"updated_at_utc", type datetime}}, "en-US")
+				in
+				    Types
+

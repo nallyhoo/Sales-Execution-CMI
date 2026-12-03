@@ -1,0 +1,208 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "sync_table",
+  "position": {
+    "x": 20,
+    "y": 232,
+    "z": 4000,
+    "height": 290,
+    "width": 1400,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SyncStatus"
+                    }
+                  },
+                  "Property": "group_name"
+                }
+              },
+              "queryRef": "SyncStatus.group_name",
+              "nativeQueryRef": "group_name",
+              "displayName": "Group Name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SyncStatus"
+                    }
+                  },
+                  "Property": "last_success_utc"
+                }
+              },
+              "queryRef": "SyncStatus.last_success_utc",
+              "nativeQueryRef": "last_success_utc",
+              "displayName": "Last Success Utc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SyncStatus"
+                    }
+                  },
+                  "Property": "window_start_utc"
+                }
+              },
+              "queryRef": "SyncStatus.window_start_utc",
+              "nativeQueryRef": "window_start_utc",
+              "displayName": "Window Start Utc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SyncStatus"
+                    }
+                  },
+                  "Property": "window_end_utc"
+                }
+              },
+              "queryRef": "SyncStatus.window_end_utc",
+              "nativeQueryRef": "window_end_utc",
+              "displayName": "Window End Utc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SyncStatus"
+                    }
+                  },
+                  "Property": "visits_in_window"
+                }
+              },
+              "queryRef": "SyncStatus.visits_in_window",
+              "nativeQueryRef": "visits_in_window",
+              "displayName": "Visits In Window"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Successful syncs • timestamps below are UTC'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#263238'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DFE7EF'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

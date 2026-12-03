@@ -1,0 +1,1058 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"SourceFolder\",\"Visits\",\"SyncStatus\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "cultures": [
+      {
+        "name": "en-US",
+        "linguisticMetadata": {
+          "content": {
+            "Entities": {
+              "syncstatus.group_name": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "SyncStatus",
+                    "ConceptualProperty": "group_name"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Group Name": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "syncstatus.last_success_utc": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "SyncStatus",
+                    "ConceptualProperty": "last_success_utc"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Last Success Utc": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "syncstatus.visits_in_window": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "SyncStatus",
+                    "ConceptualProperty": "visits_in_window"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Visits In Window": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "syncstatus.window_end_utc": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "SyncStatus",
+                    "ConceptualProperty": "window_end_utc"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Window End Utc": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "syncstatus.window_start_utc": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "SyncStatus",
+                    "ConceptualProperty": "window_start_utc"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Window Start Utc": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.active_salespeople": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Active Salespeople"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Active Salespeople": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.bu": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "bu"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Bu": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.contact": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "contact"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Contact": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.depot": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "depot"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Depot": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.gps_coverage": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "GPS Coverage"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Gps Coverage": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.gps_match_seconds": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "gps_match_seconds"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Gps Match Seconds": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.gps_needs_review": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "GPS Needs Review"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Gps Needs Review": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.gps_status": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "gps_status"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Gps Status": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.groups_synced": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Groups Synced"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Groups Synced": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.latitude": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "latitude"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Latitude": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.longitude": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "longitude"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Longitude": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.missing_gps": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Missing GPS"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Missing Gps": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.oldest_group_sync_ict": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Oldest Group Sync (ICT)"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Oldest Group Sync (Ict)": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.outlet_type": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "outlet_type"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Outlet Type": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.photo_count": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "photo_count"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Photo Count": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.region": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "region"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Region": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.salesman": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "salesman"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Salesman": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  },
+                  {
+                    "Salesperson": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.sender_id": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "sender_id"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Sender ID": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.total_checkins": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Total Check-ins"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Total Check-Ins": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  },
+                  {
+                    "Check-ins": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.visit_date": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "visit_date"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Visit Date": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.visit_id": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "visit_id"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Visit Id": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.visit_time_local": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "visit_time_local"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Visit Time Local": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              },
+              "visits.visits_with_gps": {
+                "Definition": {
+                  "Binding": {
+                    "ConceptualEntity": "Visits",
+                    "ConceptualProperty": "Visits with GPS"
+                  }
+                },
+                "State": "Generated",
+                "Terms": [
+                  {
+                    "Visits With Gps": {
+                      "Source": {
+                        "Agent": "PowerBI.VisualColumnRename",
+                        "Type": "External"
+                      },
+                      "State": "Suggested",
+                      "Weight": 0.9
+                    }
+                  }
+                ]
+              }
+            },
+            "Language": "en-US",
+            "Version": "2.0.0"
+          },
+          "contentType": "json"
+        }
+      }
+    ],
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "SourceFolder",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ],
+        "expression": "\"C:\\Users\\JS\\OneDrive\\Desktop\\telegram_scraping\\output\\powerbi\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "kind": "m",
+        "lineageTag": "e103ea61-b703-49ed-82f5-a24af6ea6e93"
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Visits",
+        "columns": [
+          {
+            "name": "visit_id",
+            "dataType": "string",
+            "lineageTag": "c9bf7c53-53f8-538c-82be-23104e507acf",
+            "sourceColumn": "visit_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "group_id",
+            "dataType": "string",
+            "lineageTag": "fcae13d5-b6b2-576c-88e6-afbc40bab345",
+            "sourceColumn": "group_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "group_name",
+            "dataType": "string",
+            "lineageTag": "d4fe5db7-370f-55d9-a554-dcc3450e207b",
+            "sourceColumn": "group_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "region",
+            "dataType": "int64",
+            "lineageTag": "3d61b093-d564-5a06-9553-2f3b25ae628f",
+            "sourceColumn": "region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "sender_id",
+            "dataType": "string",
+            "lineageTag": "89f10383-59c2-50ef-a954-7397d6396849",
+            "sourceColumn": "sender_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "salesman",
+            "dataType": "string",
+            "lineageTag": "db396b4b-9ecc-5b17-b312-cbfe0fdcbf4e",
+            "sourceColumn": "salesman",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "message_id",
+            "dataType": "string",
+            "lineageTag": "c98d744c-5907-5606-8daa-e0688e00f864",
+            "sourceColumn": "message_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "visit_date",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd",
+            "lineageTag": "27ce0cb2-00a0-5bba-a6a8-c2db33986d3d",
+            "sourceColumn": "visit_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "visit_time_local",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "14db606c-3d37-52a1-8a5e-20f75394a381",
+            "sourceColumn": "visit_time_local",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "visit_time_utc",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "553d4668-da8d-5088-a83b-c7e48b31eeb3",
+            "sourceColumn": "visit_time_utc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "depot",
+            "dataType": "string",
+            "lineageTag": "747fae2a-f1f0-51e0-9920-dde5b4b2b3ed",
+            "sourceColumn": "depot",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "contact",
+            "dataType": "string",
+            "lineageTag": "ab0d3414-3135-5b45-979b-bd83963e0377",
+            "sourceColumn": "contact",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "latitude",
+            "dataCategory": "Latitude",
+            "dataType": "double",
+            "formatString": "0.000000",
+            "lineageTag": "10fff5e5-bf4e-587d-9615-d254c273592a",
+            "sourceColumn": "latitude",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "longitude",
+            "dataCategory": "Longitude",
+            "dataType": "double",
+            "formatString": "0.000000",
+            "lineageTag": "557a8229-b507-5cb8-99c2-80962436343c",
+            "sourceColumn": "longitude",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_time_local",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "6d706591-f9da-5e4b-a933-a51efce7e316",
+            "sourceColumn": "location_time_local",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "location_message_id",
+            "dataType": "string",
+            "lineageTag": "31e68bc2-d5b7-5b7f-b083-e8d8151f3617",
+            "sourceColumn": "location_message_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "gps_match_seconds",
+            "dataType": "int64",
+            "lineageTag": "2459bb97-6dd0-58e1-a235-a593572f635b",
+            "sourceColumn": "gps_match_seconds",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "gps_status",
+            "dataType": "string",
+            "lineageTag": "24958b19-fdf3-5292-bbee-3ad53e7e2043",
+            "sourceColumn": "gps_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "photo_count",
+            "dataType": "int64",
+            "lineageTag": "e70f35dd-8804-5998-b1e6-015ebeaee22d",
+            "sourceColumn": "photo_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "blank_depot_reason",
+            "dataType": "string",
+            "lineageTag": "d6718d31-37e7-5a90-b0a8-efa2adca9207",
+            "sourceColumn": "blank_depot_reason",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "employee_id",
+            "dataType": "string",
+            "lineageTag": "c2398a32-2f06-5527-bce4-e47ba4ce71f6",
+            "sourceColumn": "employee_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bu",
+            "dataType": "string",
+            "lineageTag": "0014f8de-650c-557a-ab99-ee89bd37763b",
+            "sourceColumn": "bu",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "province",
+            "dataType": "string",
+            "lineageTag": "f9b7d87d-f27b-550f-9baa-870e3ef2fb6b",
+            "sourceColumn": "province",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "district",
+            "dataType": "string",
+            "lineageTag": "d233e81b-54f4-594a-a58d-080c612daa17",
+            "sourceColumn": "district",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "commune",
+            "dataType": "string",
+            "lineageTag": "a3405aac-b420-5541-9586-6f472dfd3986",
+            "sourceColumn": "commune",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "outlet_type",
+            "dataType": "string",
+            "lineageTag": "39ae867c-3a34-549b-bbe0-d8c759ad72ff",
+            "sourceColumn": "outlet_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "updated_at_utc",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "54696d24-c72d-55ff-b4d6-9baee7375c25",
+            "sourceColumn": "updated_at_utc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Map Coordinate Status",
+            "type": "calculated",
+            "dataType": "string",
+            "expression": "VAR Lat = Visits[latitude]\nVAR Lon = Visits[longitude]\nRETURN SWITCH(TRUE(),\n    ISBLANK(Lat) || ISBLANK(Lon), \"Missing GPS\",\n    Lat < 9 || Lat > 16 || Lon < 101 || Lon > 109, \"Outside reporting area - review\",\n    \"In reporting area\")",
+            "summarizeBy": "none",
+            "description": "Broad Cambodia reporting extent: latitude 9–16, longitude 101–109. Outliers remain in visit totals."
+          }
+        ],
+        "lineageTag": "18009d5d-d47f-5df7-8702-badb2a7a274a",
+        "measures": [
+          {
+            "name": "Total Check-ins",
+            "displayFolder": "Sales execution",
+            "expression": "COALESCE(DISTINCTCOUNT(Visits[visit_id]), 0)",
+            "formatString": "#,0",
+            "lineageTag": "e9226ee0-b5a8-4e53-b6b2-b6932de9ca24"
+          },
+          {
+            "name": "Active Salespeople",
+            "displayFolder": "Sales execution",
+            "expression": "COUNTROWS(FILTER(VALUES(Visits[sender_id]), NOT ISBLANK(Visits[sender_id]) && Visits[sender_id] <> \"\"))",
+            "formatString": "#,0",
+            "lineageTag": "a8300f9c-4b19-4faa-b480-eb159bd2d376"
+          },
+          {
+            "name": "Visits with GPS",
+            "displayFolder": "Sales execution",
+            "expression": "CALCULATE([Total Check-ins], FILTER(Visits, NOT ISBLANK(Visits[latitude]) && NOT ISBLANK(Visits[longitude])))",
+            "formatString": "#,0",
+            "lineageTag": "929b6738-ba85-48a1-82c6-98bcbf50cb5f"
+          },
+          {
+            "name": "Missing GPS",
+            "displayFolder": "Sales execution",
+            "expression": "[Total Check-ins] - [Visits with GPS]",
+            "formatString": "#,0",
+            "lineageTag": "488339c3-8025-4768-b852-ba888f5111f6"
+          },
+          {
+            "name": "GPS Coverage",
+            "displayFolder": "Sales execution",
+            "expression": "DIVIDE([Visits with GPS], [Total Check-ins], 0)",
+            "formatString": "0.0%",
+            "lineageTag": "4f406d8a-189c-4820-8eaf-bb44bdd20e82"
+          },
+          {
+            "name": "GPS Needs Review",
+            "displayFolder": "Sales execution",
+            "expression": "CALCULATE([Total Check-ins], Visits[gps_status] = \"shared_pin_review\")",
+            "formatString": "#,0",
+            "lineageTag": "7d793133-2c29-43ae-acac-d05131a2e7c3"
+          },
+          {
+            "name": "Classified Depot Visits",
+            "displayFolder": "Sales execution",
+            "expression": "CALCULATE([Total Check-ins], Visits[outlet_type] = \"Depot\")",
+            "formatString": "#,0",
+            "lineageTag": "bc9a7e31-0e90-444c-9013-2d4236a91f90"
+          },
+          {
+            "name": "Classified Non-depot Visits",
+            "displayFolder": "Sales execution",
+            "expression": "CALCULATE([Total Check-ins], Visits[outlet_type] = \"Non-depot\")",
+            "formatString": "#,0",
+            "lineageTag": "25bc21db-693d-4995-8edc-cfefe96de99d"
+          },
+          {
+            "name": "Unclassified Visits",
+            "displayFolder": "Sales execution",
+            "expression": "CALCULATE([Total Check-ins], Visits[outlet_type] = \"Unclassified\")",
+            "formatString": "#,0",
+            "lineageTag": "4879bdae-0b7b-4520-adfc-7180e8b99089"
+          },
+          {
+            "name": "Visited Provinces",
+            "displayFolder": "Sales execution",
+            "expression": "COUNTROWS(FILTER(VALUES(Visits[province]), NOT ISBLANK(Visits[province]) && Visits[province] <> \"\"))",
+            "formatString": "#,0",
+            "lineageTag": "d5746252-078c-4c0b-bf4e-fcc65cd255fe"
+          },
+          {
+            "name": "Oldest Group Sync (ICT)",
+            "displayFolder": "Sales execution",
+            "expression": [
+              "VAR Stamp = MIN(SyncStatus[last_success_utc])",
+              "RETURN IF(NOT ISBLANK(Stamp), Stamp + TIME(7, 0, 0))"
+            ],
+            "formatString": "yyyy-MM-dd HH:mm",
+            "lineageTag": "7aa23980-ca1c-48f9-a5d2-85930655a079"
+          },
+          {
+            "name": "Groups Synced",
+            "displayFolder": "Sales execution",
+            "expression": "COUNTROWS(SyncStatus)",
+            "formatString": "#,0",
+            "lineageTag": "7dcd6b16-1c51-4d91-a73b-bb2f7507869c"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Visits",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(SourceFolder & \"\\sales_visits.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    EmptyToNull = Table.ReplaceValue(Headers, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),",
+                "    Types = Table.TransformColumnTypes(EmptyToNull, {{\"visit_id\", type text}, {\"group_id\", type text}, {\"group_name\", type text}, {\"region\", Int64.Type}, {\"sender_id\", type text}, {\"salesman\", type text}, {\"message_id\", type text}, {\"visit_date\", type date}, {\"visit_time_local\", type datetime}, {\"visit_time_utc\", type datetime}, {\"depot\", type text}, {\"contact\", type text}, {\"latitude\", type number}, {\"longitude\", type number}, {\"location_time_local\", type datetime}, {\"location_message_id\", type text}, {\"gps_match_seconds\", Int64.Type}, {\"gps_status\", type text}, {\"photo_count\", Int64.Type}, {\"blank_depot_reason\", type text}, {\"employee_id\", type text}, {\"bu\", type text}, {\"province\", type text}, {\"district\", type text}, {\"commune\", type text}, {\"outlet_type\", type text}, {\"updated_at_utc\", type datetime}}, \"en-US\")",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "SyncStatus",
+        "columns": [
+          {
+            "name": "group_id",
+            "dataType": "string",
+            "lineageTag": "62861fbc-3772-57e4-8605-563509b27a44",
+            "sourceColumn": "group_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "group_name",
+            "dataType": "string",
+            "lineageTag": "39994b0e-54e9-5564-b2df-424b7d89ecbd",
+            "sourceColumn": "group_name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "last_success_utc",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "8655a0c1-1e0b-5878-bb3a-01ae52e5d3a8",
+            "sourceColumn": "last_success_utc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "window_start_utc",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "65439026-20fc-5165-8175-d09fceb967b3",
+            "sourceColumn": "window_start_utc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "window_end_utc",
+            "dataType": "dateTime",
+            "formatString": "yyyy-MM-dd HH:mm:ss",
+            "lineageTag": "fc833050-9fb9-574c-ac09-898204a2df4b",
+            "sourceColumn": "window_end_utc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "visits_in_window",
+            "dataType": "int64",
+            "lineageTag": "83da5c1b-e2fe-536b-95c2-addbf89117b2",
+            "sourceColumn": "visits_in_window",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "2dc570ab-280c-5f5c-9736-be117cadf977",
+        "partitions": [
+          {
+            "name": "SyncStatus",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(SourceFolder & \"\\sync_state.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    EmptyToNull = Table.ReplaceValue(Headers, \"\", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),",
+                "    Types = Table.TransformColumnTypes(EmptyToNull, {{\"group_id\", type text}, {\"group_name\", type text}, {\"last_success_utc\", type datetime}, {\"window_start_utc\", type datetime}, {\"window_end_utc\", type datetime}, {\"visits_in_window\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Types"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

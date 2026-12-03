@@ -1,0 +1,5 @@
+expression SourceFolder = "C:\Users\JS\OneDrive\Desktop\telegram_scraping\output\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e103ea61-b703-49ed-82f5-a24af6ea6e93
+
+	annotation PBI_ResultType = Text
+

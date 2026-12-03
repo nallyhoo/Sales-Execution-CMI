@@ -1,0 +1,14 @@
+{
+  "name": "Sales Execution",
+  "dataColors": [
+    "#168BFA",
+    "#0B4D87",
+    "#24B7A8",
+    "#FFB547",
+    "#E65757",
+    "#7D6CD9"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#263238",
+  "tableAccent": "#168BFA"
+}

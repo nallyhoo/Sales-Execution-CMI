@@ -1,0 +1,24 @@
+# Adapted from Streamlit's Fluent theme; system fonts keep local startup lightweight.
+[server]
+address = "127.0.0.1"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1677E8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#19324D"
+borderColor = "#DFE7EF"
+showWidgetBorder = true
+baseRadius = "8px"
+font = "sans serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+chartCategoricalColors = ["#1677E8", "#16A89A", "#7B61CF", "#F2A33B", "#E06666", "#375B7D"]
+
+[theme.sidebar]
+backgroundColor = "#F3F6FA"
