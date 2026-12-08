@@ -30,3 +30,8 @@
 .shell>aside .brand{flex-direction:row;align-items:center;gap:10px;font-size:15px;line-height:1.25;letter-spacing:0;padding-right:0}.brand-logo{width:40px;height:40px;border-radius:7px}.brand>div{min-width:0}.brand small{font-size:9px;line-height:1.4;margin-top:4px;letter-spacing:0;white-space:nowrap}.sidebar-collapsed .brand-logo{width:40px;height:40px}.sidebar-collapsed .brand{justify-content:center}@media(max-width:1100px) and (min-width:701px){.shell>aside .brand{gap:8px;font-size:13px}.brand small{font-size:8px}}
 
 .order-details{padding:24px}.order-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.order-raw{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.order-details details{margin:18px 0;padding:12px;background:#f4f7f3;border-radius:8px}.orders-page .metrics{margin-top:20px}
+
+.dismissible-note{position:relative;padding-right:48px!important}
+.note-close{position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.note-close:hover{background:rgba(0,0,0,.07)}
+.note-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}

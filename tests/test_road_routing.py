@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
-from road_routing import validate_route, road_route, routing_config
+from road_routing import validate_route, road_route, road_distances, routing_config
 
 class RoadRoutingTests(unittest.TestCase):
     def payload(self):
@@ -30,3 +30,18 @@ class RoadRoutingTests(unittest.TestCase):
                 self.assertFalse(first['cached']);self.assertTrue(second['cached']);self.assertEqual(fetch.call_count,1)
                 self.assertIn('/104.000000,12.000000;104.100000,12.100000?',fetch.call_args.args[0].full_url)
                 self.assertNotIn('employee',fetch.call_args.args[0].full_url)
+
+    def test_itinerary_cache_and_failed_requests(self):
+        with tempfile.TemporaryDirectory() as d:
+            response=MagicMock()
+            payload={'code':'Ok','routes':[{'legs':[{'distance':2000},{'distance':3000}]}],'waypoints':[{'distance':5}]*3}
+            response.__enter__.return_value.read.return_value=json.dumps(payload).encode()
+            with patch('road_routing.CACHE',Path(d)/'cache.db'),patch('road_routing.routing_config',return_value={'enabled':True,'base_url':'https://example.com'}),patch('road_routing.urlopen',return_value=response) as fetch,patch('road_routing.time.sleep'):
+                points=[(12,104),(12.1,104.1),(12.2,104.2)]
+                self.assertEqual(road_distances(points),[2,3])
+                self.assertEqual(road_distances(points),[2,3]);self.assertEqual(fetch.call_count,1)
+                self.assertIn('overview=false',fetch.call_args.args[0].full_url)
+                fetch.side_effect=TimeoutError()
+                self.assertEqual(road_distances(points[::-1]),[None,None])
+                fetch.side_effect=None
+                self.assertEqual(road_distances(points[::-1]),[2,3])

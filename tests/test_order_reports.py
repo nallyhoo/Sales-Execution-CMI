@@ -146,9 +146,9 @@ class OrderTests(unittest.TestCase):
         ws = wb['Orders']
         rows = list(ws.iter_rows(values_only=True))
         self.assertEqual(
-            rows[0],
+            rows[0][:9],
             ('Report date', 'Zone / Region', 'Salesman', 'ID', 'Visit depot', 'Depot order', 'Phone / Telegram', 'Remark', 'Submitted (ICT)'),
         )
-        self.assertEqual(rows[1], ('2026-11-18', '1', 'Chheng Sokrong', 'EMP001', 13, 0, 2, 'Convinced depot to buy pipe', '2026-11-19 00:30'))
-        self.assertEqual(rows[2], ('Unknown', '02', "'=CMD()", None, None, None, None, None, '2026-11-19 08:15'))
+        self.assertEqual(rows[1][:9], ('2026-11-18', '1', 'Chheng Sokrong', 'EMP001', 13, 0, 2, 'Convinced depot to buy pipe', '2026-11-19 00:30'))
+        self.assertEqual(rows[2][:9], ('Unknown', '02', "'=CMD()", None, None, None, None, None, '2026-11-19 08:15'))
         self.assertEqual(rows[3][0], 'Total')

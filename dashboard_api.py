@@ -17,6 +17,8 @@ from dashboard_data import ROOT, read_source, filtered, location_gap_alerts, ong
 from dashboard_sync import SyncRunner, tick_sync
 from daily_depot import daily_rows, daily_summary
 from salesman_reference import reference_version
+from trip_batch import TripBatch
+trip_batch=TripBatch()
 
 runner = SyncRunner()
 settings = {'enabled': False, 'minutes': 5}
@@ -65,18 +67,48 @@ def sources():
 @lru_cache(maxsize=4)
 def snapshot(path, version):
     df, status = read_source(path)
-    return df, status
+    from visit_classification import apply
+    return apply(df,path), status
 
 @lru_cache(maxsize=8)
 def history(path, version, threshold):
-    return location_gap_alerts(snapshot(path, version)[0], threshold)
+    df=snapshot(path,version)[0]
+    return location_gap_alerts(df.loc[df.visit_kind.eq('visit')], threshold)
 
 def source_data(source):
     path = sources().get(source)
     if path is None:
         raise HTTPException(404, 'Source not found')
-    version = (path.stat().st_mtime_ns, path.stat().st_size, *reference_version())
-    return path, version, *snapshot(str(path), version)
+    from visit_classification import version as classification_version
+    version = (path.stat().st_mtime_ns, path.stat().st_size, *reference_version(),*classification_version())
+    df,status=snapshot(str(path), version)
+    return path, version, df.loc[df.visit_kind.eq('visit')].copy(),status
+
+@app.get('/api/staff-notices')
+def staff_notices(day:date|None=None,kind:Literal['all','visit','notice','review']='all'):
+    path,version,_,_=source_data('database')
+    df=snapshot(str(path),version)[0]
+    selected=day or today()
+    df=df.loc[df.visit_date.eq(pd.Timestamp(selected))]
+    counts=df.visit_kind.value_counts().to_dict()
+    if kind!='all':df=df.loc[df.visit_kind.eq(kind)]
+    cols=['visit_id','sender_id','salesman','region','depot','visit_time_local','coordinate_status','visit_kind','classification_reason','manual_classification']
+    return {'rows':records(df.sort_values('visit_time_local')[cols]),'counts':counts}
+
+class VisitClassification(BaseModel):
+    visit_id:str=Field(min_length=1,max_length=150)
+    kind:Literal['visit','notice','review','auto']
+    note:str=Field(default='',max_length=2000)
+
+@app.post('/api/visit-classification')
+def set_visit_classification(body:VisitClassification):
+    from visit_classification import save
+    path,version,_,_=source_data('database')
+    df=snapshot(str(path),version)[0]
+    if not df.visit_id.astype(str).eq(body.visit_id).any():raise HTTPException(404,'Record not found')
+    save(str(path),body.visit_id,body.kind,body.note)
+    snapshot.cache_clear();history.cache_clear()
+    return {'ok':True}
 
 def records(df):
     return json.loads(df.to_json(orient='records', date_format='iso'))
@@ -280,6 +312,63 @@ def daily_depots(source: str = 'database', day: date | None = None):
     journeys = {str(key): visit_journey(group, day_end) for key, group in rows.groupby('person_key') if key != 'name:Unknown'}
     return {'journeys': journeys, 'source': source, 'day': selected_day.isoformat(), 'dates': dates, 'rows': records(rows[cols]),
             'summary': daily_summary(rows), 'version': str(version)}
+
+@app.get('/api/daily-trip')
+def daily_trip(day:date|None=None):
+    from daily_trip import trip_people
+    _,version,df,_=source_data('database')
+    selected=day or today()
+    return {'day':selected.isoformat(),'people':trip_people(df,selected),'version':str(version)}
+
+class TripBatchRequest(BaseModel):
+    start:date
+    end:date
+    region:str=''
+    farthest:bool=False
+
+@app.post('/api/trip-batch')
+def start_trip_batch(body:TripBatchRequest):
+    if body.start>body.end or body.end>today() or (body.end-body.start).days>365:raise HTTPException(422,'Select a past or current range of up to one year')
+    if body.region not in ('','1','2','3','4','5','6'):raise HTTPException(422,'Unknown region')
+    from road_routing import routing_config
+    if not routing_config()['enabled']:raise HTTPException(422,'Road routing is not configured')
+    _,_,df,_=source_data('database')
+    try:trip_batch.start(df,body.start.isoformat(),body.end.isoformat(),body.region,body.farthest)
+    except ValueError as exc:raise HTTPException(409,str(exc))
+    return trip_batch.status()
+
+@app.get('/api/trip-batch')
+def get_trip_batch(rate:float|None=Query(default=None,ge=0,le=1000)):
+    return trip_batch.status(rate)
+
+@app.post('/api/trip-batch/cancel')
+def cancel_trip_batch():
+    trip_batch.cancel.set()
+    return {'ok':True}
+
+@app.post('/api/trip-batch/resume')
+def resume_trip_batch():
+    try:trip_batch.resume()
+    except ValueError as exc:raise HTTPException(409,str(exc))
+    return trip_batch.status()
+
+@app.get('/api/trip-batch/export')
+def export_trip_batch(level:Literal['daily','monthly']='daily',rate:float|None=Query(default=None,ge=0,le=1000)):
+    result=trip_batch.status(rate)
+    rows=result['monthly'] if level=='monthly' else result['rows']
+    data=pd.DataFrame(rows)
+    if not data.empty:
+        data['batch_state']=result['state'];data['requested_start']=result.get('start');data['requested_end']=result.get('end')
+        if level=='daily':data['fuel_cost_usd']=data.total_km*rate if rate is not None else None
+        data['fuel_rate_usd_per_km']=rate
+        if level=='daily':
+            data=data.sort_values(['day','region','salesman'])
+            data['day']=pd.to_datetime(data['day']).dt.strftime('%d/%m/%Y')
+            first=['day','region','salesman','total_km','visits','complete','known_segment_km']
+            data=data[first+[c for c in data.columns if c not in first]].rename(columns={
+                'day':'Date','region':'Region','salesman':'Salesman','total_km':'Day Trip (km)',
+                'visits':'Visits','complete':'Complete estimate','known_segment_km':'Known segment km'})
+    return Response(csv_download(data),media_type='text/csv',headers={'Content-Disposition':f'attachment; filename="trip_{level}_{result.get("start", "")}_{result.get("end", "")}.csv"'})
 
 
 class FollowUpAction(BaseModel):

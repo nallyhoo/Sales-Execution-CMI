@@ -198,6 +198,28 @@ Choose **Fetch range → Custom date range** in the sidebar, select **Start date
 
 ## Daily depot visits
 
+### Daily Trip
+
+The **All-salesperson trip report** panel runs a selected month or date range across all regions (or one region) in a background server thread. It snapshots classified saved visits at the start and processes one salesperson-day at a time without joining travel across dates. Default fuel mode computes consecutive road legs only; optional farthest-depot comparisons add routing work. Existing OSRM caching and throttling apply.
+
+Batch fuel mode groups up to 40 consecutive legs into one distance-only routing request. Missing GPS breaks the itinerary; it never joins across that gap. Itinerary results are cached for 30 days, and existing individual route caches are reused when every leg is available. Failed requests retain previously cached legs and leave other distances unknown, without issuing a slow individual retry for every leg. These are estimated routes through the recorded depots, not measured vehicle mileage. Optional start-to-farthest comparisons still require additional requests.
+
+Progress and completed days persist in `data/trip_batch.json`. Stop and resume are supported; restarting the API marks unfinished work interrupted so it can be resumed. Closing the browser does not stop a run, but the computer/server must stay on. Only the latest batch is kept; download its CSVs before starting another. Sync Telegram before a run, or start a new run to include newly synced visits or classification corrections.
+
+Monthly and daily CSV downloads include run dates and state. Monthly distances remain unknown while that salesperson has pending days or incomplete GPS/routes. Known segment and complete-day subtotals remain separate. Days with no saved visits are not included or presumed zero. An optional user-entered USD/km allowance multiplies complete estimated trip kilometres; it is not measured fuel consumption, actual mileage, or reimbursement approval. Home travel is excluded. No company allowance is assumed.
+
+Select **Daily Trip**, choose a Cambodia date and salesperson, then **Calculate trip**. The map shows chronological depot road segments. Total trip sums consecutive estimated driving routes; start-to-farthest is the maximum direct road distance from the first depot to each visited depot. These are separate measures, not actual travelled mileage. Home legs are not included. The farthest result requires all applicable road comparisons to complete.
+
+Only classified depot visits are included. Missing, conflicting, out-of-area or cross-day GPS leaves the full distance incomplete; segments never bridge a missing location. Shared GPS drops count once in the sequence. Available segment kilometres remain visible when routing fails. **Export trip CSV** includes summary measures and segment distances/status. **Refresh visits** reloads the latest saved visits; Telegram sync supplies new posts. Routing uses the existing approved coordinate-only OSRM service and cache.
+
+### Staff notices and visit review
+
+The React dashboard classifies saved photo check-ins as Depot visit, Notice / explanation, or Needs review. Explicit English or Khmer lateness/leave captions are notices; blank depot captions and ambiguous explanations require review. Missing GPS alone does not exclude a named candidate visit. Only Depot visit records feed the React dashboard's visit counts, maps, routes, exports, report-submission visit denominator, and follow-up timers. These classifications do not verify physical attendance.
+
+Open **Staff notices**, select the date and search by salesperson, Telegram ID, region or caption. Use **Mark as visit**, **Mark as notice**, **Needs review**, or **Reset automatic**. Optional review notes and a decision history are saved locally in `data/visit_classifications.db`, keyed by source and stable visit ID; Telegram re-sync does not overwrite them. The raw source rows remain unchanged. Notices do not grant leave or pause alerts; use the existing team action for an approved pause.
+
+This view reviews saved photo/album captions, not every text-only Telegram message. Existing caption extraction may retain only the depot-like portion; inspect Telegram when the saved text is insufficient. The legacy Streamlit dashboard and pipeline Power BI exports remain raw candidate-visit views.
+
 Select **Daily depot visits** in the React sidebar. Choose a source, month/date, region, salesperson and GPS status, or search depot captions. The blue summary cards show total candidate visits, distinct active salespeople, distinct nonblank depot caption names (case-insensitive), visits with valid GPS, and missing GPS. Depot names are not verified unique customer IDs.
 
 The table groups visits by stable salesperson ID when available, with collapse controls. Click a salesperson name to filter cards and map; click a depot row to focus its GPS point. The map uses numeric latitude/longitude within the reporting area and colors by salesperson. Valid out-of-area GPS contributes to the GPS card but is not drawn. The export contains only the selected day and active filters. District, product and order fields are omitted because they are not in the saved data.

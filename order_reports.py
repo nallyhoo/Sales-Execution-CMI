@@ -10,6 +10,50 @@ import sqlite3
 LOCAL=ZoneInfo('Asia/Phnom_Penh')
 DIGITS=str.maketrans('០១២៣៤៥៦៧៨៩','0123456789')
 
+def total_field(line):
+    """Recognise explicit total labels, never customer or order-count lines."""
+    line=line.strip().lstrip('+*#- ').strip()
+    patterns=[
+        r'Totall?\s*:?[ ]*(?:(?:daily|sale|sales|sold|sod|volume)\s*)*(CRT|TPP)\s*(?:(?:daily|sale|sales|sold|sod|volume)\s*)*[:：=]\s*(.*)',
+        r'(CRT|TPP)\s+Total\s*[:：=]\s*(.*)',
+    ]
+    for pattern in patterns:
+        match=re.fullmatch(pattern,line,re.I)
+        if match:return match.group(1).upper(),match.group(2)
+    match=re.fullmatch(r'Totall?\s*[:：=]\s*(.*?)\s*\((CRT|TPP)\)',line,re.I)
+    if match:return match.group(2).upper(),match.group(1)
+    return None
+
+def product_totals(clean):
+    """Parse explicit daily product totals only; never infer amounts from depot counts."""
+    values={'crt_pcs':None,'tpp_usd':None}; issues=[]
+    # Remarks are free text, not structured totals.
+    body=re.split(r'(?im)^\s*[+* ]*(?:remarks?|remake)\s*[:：]',clean)[0]
+    modern=bool(re.search(r'(?im)^\s*[+* ]*(?:III\.?\s*)?DAILY TOTALS\b',body))
+    fields=[field for line in body.splitlines() if (field:=total_field(line))]
+    for product,key,unit in [('CRT','crt_pcs',r'(?:pcs|pieces|សន្លឹក)'),('TPP','tpp_usd',r'(?:USD|\$\s*(?:USD)?)')]:
+        matches=[value for label,value in fields if label==product]
+        modern=modern or bool(matches)
+        if len(matches)>1:
+            issues.append('Repeated Total '+product+'; verify original report');continue
+        if not matches:continue
+        number=r'(?:\d{1,3}(?:,\d{3})+|\d+)'+(r'(?:\.\d{1,2})?' if product=='TPP' else '')
+        match=re.fullmatch(r'\s*('+number+r')\s*'+unit+r'\s*',matches[0],re.I)
+        # An explicit zero is unambiguous even when its unit was omitted.
+        if not match and re.fullmatch(r'\s*0+(?:\.0{1,2})?\s*',matches[0]):
+            values[key]=0;continue
+        if not match:
+            issues.append('Invalid Total '+product+'; expected nonnegative '+('whole pcs' if product=='CRT' else 'USD with up to two decimals'));continue
+        from decimal import Decimal
+        amount=Decimal(match.group(1).replace(',',''))
+        if amount>Decimal('999999999999'):
+            issues.append('Total '+product+' is too large; verify original report');continue
+        values[key]=int(amount) if product=='CRT' else float(amount)
+    if modern:
+        for product,key in [('CRT','crt_pcs'),('TPP','tpp_usd')]:
+            if values[key] is None and not any(product in issue for issue in issues):issues.append('Missing Total '+product)
+    return values,issues
+
 def report_date(text):
     match=re.search(r'(?im)^\s*[+*\- ]*date[ \t]*[:：]?[ \t]*([^\n]+)',text)
     if not match:return None
@@ -31,7 +75,7 @@ def parse_summary(text, submitted):
     if name and not name.group(1).strip():return None
     if not name and re.search(r'name\s*depot\s*=\s*(AAA|BBB|CCC)\b',clean,re.I):return None
     day=report_date(clean)
-    issues=[]
+    products,issues=product_totals(clean)
     if not day:issues.append('Missing or unrecognised report date')
     if day and day>submitted.date().isoformat():issues.append('Report date is after submission date')
     visit=re.search(r'visit\s*depot\s*[:：=]\s*(\d+)',clean,re.I)
@@ -45,6 +89,8 @@ def parse_summary(text, submitted):
         if in_remark:
             if line.lower() not in ('thanks','thanks.','thank you','thank you.'):remarks.append(line)
             continue
+        if total_field(line) or re.match(r'^(?:III\.?\s*)?DAILY TOTALS\b',line,re.I):
+            current=None;continue
         header=re.match(r'^(?:[IVX]+\.?\s*)?(depot\s*order|order\s*by\s*phone\s*(?:/\s*tele(?:gram)?|tele(?:gram)?)?)\s*(?:\(([^)]*)\))?\s*[:：]\s*(\d+)?(.*)$',line,re.I)
         if header:
             channel='phone' if header.group(1).lower().startswith('order') else 'depot'
@@ -74,7 +120,7 @@ def parse_summary(text, submitted):
         if sum(bool(s['declared']) for s in chosen)>1 and not general:issues.append(channel.capitalize()+' total sums product counts; customers may overlap')
         for s in parts:
             if s['declared'] is not None and s['declared']!=len(s['customers']):issues.append(channel.capitalize()+' count differs from listed customers')
-    return {'report_date':day,'reported_name':name.group(1).strip() if name else '', 'zone':zone.group(1).strip() if zone else '',
+    return {**products,'report_date':day,'reported_name':name.group(1).strip() if name else '', 'zone':zone.group(1).strip() if zone else '',
             'visits':int(visit.group(1)) if visit else None,'depot_orders':totals['depot'],'phone_orders':totals['phone'],
             'late':bool(day and day<submitted.date().isoformat()),'issues':list(dict.fromkeys(issues)),
             'sections':sections,'remarks':'\n'.join(remarks).strip(),'date_confirmed':bool(day and day<=submitted.date().isoformat())}
@@ -138,7 +184,7 @@ def _safe_excel_text(value):
     return "'" + text if text.startswith(('=', '+', '-', '@', '\t', '\r')) else text
 
 
-def orders_excel_export(rows, start=None, end=None):
+def orders_excel_export(rows, start=None, end=None, targets=None):
     """Build a formatted .xlsx report workbook with Summary and Orders detail sheets."""
     import io
     from openpyxl import Workbook
@@ -146,6 +192,12 @@ def orders_excel_export(rows, start=None, end=None):
     from openpyxl.utils import get_column_letter
 
     wb = Workbook()
+    from sales_targets import load_targets, comparison, month_weekdays
+    targets=load_targets() if targets is None else targets
+    dated=[r['report_date'] for r in rows if r.get('report_date') and r.get('date_confirmed',True)]
+    period_start=start or (min(dated) if dated else None)
+    period_end=end or (max(dated) if dated else None)
+    summary_groups=[]
     header_fill = PatternFill('solid', fgColor='1F5F5B')
     sub_fill = PatternFill('solid', fgColor='EBF3F2')
     stripe_fill = PatternFill('solid', fgColor='F7FAFA')
@@ -209,6 +261,8 @@ def orders_excel_export(rows, start=None, end=None):
     summary.append(['Confirmed reports', 'Visit depot', 'Depot order', 'Phone / Telegram', 'Total orders'])
     style_header(summary, summary.max_row, 5)
     summary.append([len(confirmed), total_visits, total_depot, total_phone, total_depot + total_phone])
+    overall_header=summary.max_row-1
+    summary_groups.append((summary.max_row,6,confirmed))
     style_row(summary, summary.max_row, 5, numeric_cols=(1, 2, 3, 4, 5), fill=sub_fill, is_bold=True)
     summary.append([])
 
@@ -230,6 +284,7 @@ def orders_excel_export(rows, start=None, end=None):
     for idx, reg in enumerate(sorted(by_region)):
         cnt, vis, dep, pho = by_region[reg]
         summary.append([_safe_excel_text(reg), cnt, vis, dep, pho, dep + pho])
+        summary_groups.append((summary.max_row,7,[r for r in confirmed if str(r.get('region') or r.get('zone') or 'Unknown')==reg]))
         style_row(summary, summary.max_row, 6, numeric_cols=(2, 3, 4, 5, 6), fill=stripe_fill if idx % 2 else None)
     reg_end = summary.max_row
     if reg_end >= reg_start:
@@ -242,6 +297,7 @@ def orders_excel_export(rows, start=None, end=None):
             f'=SUM(F{reg_start}:F{reg_end})',
         ])
         style_row(summary, summary.max_row, 6, numeric_cols=(2, 3, 4, 5, 6), fill=sub_fill, is_bold=True)
+        summary_groups.append((summary.max_row,7,confirmed))
     summary.append([])
 
     # By Salesman
@@ -270,6 +326,7 @@ def orders_excel_export(rows, start=None, end=None):
             _safe_excel_text(reg),
             cnt, vis, dep, pho, dep + pho,
         ])
+        summary_groups.append((summary.max_row,9,[r for r in confirmed if (str(r.get('region') or r.get('zone') or ''),r.get('master_salesman') or r.get('salesman') or r.get('reported_name') or 'Unknown',r.get('employee_id') or '')==(reg,salesman,emp_id)]))
         style_row(summary, summary.max_row, 8, numeric_cols=(4, 5, 6, 7, 8), fill=stripe_fill if idx % 2 else None)
     sm_end = summary.max_row
     if sm_end >= sm_start:
@@ -282,6 +339,57 @@ def orders_excel_export(rows, start=None, end=None):
             f'=SUM(H{sm_start}:H{sm_end})',
         ])
         style_row(summary, summary.max_row, 8, numeric_cols=(4, 5, 6, 7, 8), fill=sub_fill, is_bold=True)
+        summary_groups.append((summary.max_row,9,confirmed))
+
+    # Product units stay separate. Daily target is averaged across selected weekdays.
+    extra_headers=['Total CRT (pcs)','Total TPP (USD)','CRT Daily Target (pcs)','TPP Daily Target (USD)',
+                   'CRT Period Target (pcs)','TPP Period Target (USD)','CRT VS Daily Target (%)' if period_start==period_end else 'CRT VS Period Target (%)',
+                   'TPP VS Daily Target (%)' if period_start==period_end else 'TPP VS Period Target (%)','CRT comparison status','TPP comparison status']
+    for rownum,first in [(overall_header,6),(reg_head_row,7),(sm_head_row,9)]:
+        for offset,label in enumerate(['Total CRT (pcs)','Total TPP (USD)','Daily Target CRT (pcs)','Daily Target TPP (USD)']):summary.cell(rownum,first+offset,label)
+        style_header(summary,rownum,first+3)
+        summary.row_dimensions[rownum].height=44
+        for cell in summary[rownum]:cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+    def append_comparison(sheet,rownum,first,items,begin,finish):
+        result=comparison(items,begin,finish,targets) if begin and finish else {p:dict(actual=None,daily_target=None,period_target=None,rate=None,status='Unknown period') for p in ('CRT','TPP')}
+        c,t=result['CRT'],result['TPP']
+        values=[c['actual'],t['actual'],c['daily_target'],t['daily_target'],c['period_target'],t['period_target'],None,None,c['status'],t['status']]
+        for offset,value in enumerate(values):
+            missing_label='Not reported' if offset<2 else 'Missing target' if offset<6 else 'n.a.'
+            cell=sheet.cell(rownum,first+offset,missing_label if value is None else value)
+            cell.number_format='#,##0.00' if offset in (1,2,3,4,5) else '#,##0'
+            cell.alignment=Alignment(horizontal='right',vertical='center')
+            cell.border=border
+        for offset,item in [(6,c),(7,t)]:
+            cell=sheet.cell(rownum,first+offset)
+            actual_col=get_column_letter(first+(offset-6))
+            target_col=get_column_letter(first+4+(offset-6))
+            cell.value=f'=IFERROR({actual_col}{rownum}/{target_col}{rownum},"n.a.")' if item['rate'] is not None else 'n.a.'
+            cell.number_format='0.0%'
+    details=wb.create_sheet('Target comparison')
+    details.append(['Scope','Salesman / Region','Employee ID',*extra_headers])
+    style_header(details,1,13)
+    details.row_dimensions[1].height=44
+    for cell in details[1]:cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+    for rownum,first,items in summary_groups:
+        scope='Overall' if first==6 else 'Region' if first==7 else 'Salesman'
+        label='All' if first==6 else summary.cell(rownum,1).value
+        details.append([scope,label,summary.cell(rownum,2).value if first==9 else ''])
+        detail_row=details.max_row
+        append_comparison(details,detail_row,4,items,period_start,period_end)
+        for offset,source_col in enumerate(['D','E','F','G']):
+            cell=summary.cell(rownum,first+offset,f"='Target comparison'!{source_col}{detail_row}")
+            cell.number_format='#,##0' if offset==0 else '#,##0.00'
+            cell.alignment=Alignment(horizontal='right',vertical='center')
+            cell.border=border
+    details.freeze_panes='D2'
+    details.append([])
+    details.append(['Monthly target / Monday-Friday days; public holidays included. See Target inputs for source amounts.'])
+    details.append(['For date ranges: VS Daily Target = average orders per selected weekday / average daily target, equivalent to actual / period target.'])
+    details.append(['Targets include every selected weekday for represented employees, even days without reports. Incomplete comparisons show n.a.'])
+    details.append(['Actual totals may be partial. Missing amounts and targets are not zero. Weekend-only comparisons show n.a.'])
+    fit_columns(details,max_width=36)
+    for col in range(4,14):details.column_dimensions[get_column_letter(col)].width=24
     fit_columns(summary, max_width=36)
 
     # Sheet 2: Full detail rows
@@ -331,6 +439,63 @@ def orders_excel_export(rows, start=None, end=None):
         style_row(ws, ws.max_row, len(headers), numeric_cols=(5, 6, 7), fill=sub_fill, is_bold=True)
 
     fit_columns(ws, max_width=45)
+
+    # Append product amounts without changing the established order-count columns.
+    ws.cell(1,10,'Reported CRT (pcs)');ws.cell(1,11,'Reported TPP (USD)')
+    style_header(ws,1,11)
+    for idx,r in enumerate(rows,2):
+        ws.cell(idx,10,r.get('crt_pcs') if r.get('crt_pcs') is not None else 'Not reported')
+        ws.cell(idx,11,r.get('tpp_usd') if r.get('tpp_usd') is not None else 'Not reported')
+        ws.cell(idx,11).number_format='#,##0.00'
+    if rows:ws.auto_filter.ref=f'A1:K{len(rows)+1}'
+    ws.column_dimensions['J'].width=24;ws.column_dimensions['K'].width=24
+    for offset,label in enumerate(extra_headers[2:],12):ws.cell(1,offset,label.replace('Period Target (', 'Selected Day Target (').replace('VS Period Target', 'VS Daily Target'))
+    style_header(ws,1,19)
+    ws.row_dimensions[1].height=44
+    for cell in ws[1]:cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+    for idx,r in enumerate(rows,2):
+        if r.get('date_confirmed',True) and r.get('report_date'):
+            append_comparison(ws,idx,10,[r],r['report_date'],r['report_date'])
+    if rows:ws.auto_filter.ref=f'A1:S{len(rows)+1}'
+    for col in range(12,20):ws.column_dimensions[get_column_letter(col)].width=23
+
+    # Traceable target inputs, excluding source subtotal rows.
+    inputs=wb.create_sheet('Target inputs')
+    inputs.append(['Month','Employee ID','Salesman','Region','Product','Unit','Monthly target','Weekdays','Daily target','Source','Source row'])
+    style_header(inputs,1,11)
+    from datetime import date
+    for key,target in sorted(targets.items()):
+        if target['employee_id'] not in {str(r.get('employee_id') or '') for r in confirmed}:continue
+        if period_start and period_end and not period_start[:7]<=target['month']<=period_end[:7]:continue
+        inputs.append([target['month'],target['employee_id'],_safe_excel_text(target.get('salesman','')),target.get('region',''),target['product'],target['unit'],float(target['monthly_target']),month_weekdays(date.fromisoformat(target['month']+'-01')),None,_safe_excel_text(target.get('source','')),target.get('source_row','')])
+        n=inputs.max_row;inputs.cell(n,9,f'=G{n}/H{n}').number_format='#,##0.00'
+        inputs.cell(n,7).number_format='#,##0.00'
+    inputs.freeze_panes='C2';fit_columns(inputs)
+
+    product_sheet=wb.create_sheet('Product totals')
+    product_sheet.append(['Reported totals across both channels; partial when reports are missing amounts. Unconfirmed dates excluded.'])
+    product_sheet.append(['Scope','Date / Region / Salesperson','Reports','CRT reports with amount','Reported CRT (pcs)','TPP reports with amount','Reported TPP (USD)'])
+    style_header(product_sheet,2,7)
+    groups={('Overall','All'):confirmed}
+    for r in confirmed:
+        for scope,label in [('Date',r.get('report_date') or 'Unknown'),('Region',str(r.get('region') or 'Unknown')),('Salesperson',(r.get('master_salesman') or r.get('salesman') or 'Unknown')+' · '+str(r.get('sender_id') or r.get('employee_id') or ''))]:
+            groups.setdefault((scope,label),[]).append(r)
+    from decimal import Decimal
+    for (scope,label),items in groups.items():
+        crt=[r['crt_pcs'] for r in items if r.get('crt_pcs') is not None]
+        tpp=[Decimal(str(r['tpp_usd'])) for r in items if r.get('tpp_usd') is not None]
+        product_sheet.append([scope,_safe_excel_text(label),len(items),len(crt),sum(crt) if crt else 'Unknown',len(tpp),float(sum(tpp)) if tpp else 'Unknown'])
+        style_row(product_sheet,product_sheet.max_row,7,numeric_cols=(3,4,5,6,7))
+        product_sheet.cell(product_sheet.max_row,7).number_format='#,##0.00'
+    product_sheet.freeze_panes='C3'
+    fit_columns(product_sheet)
+
+    for sheet in (details,inputs,product_sheet):sheet.sheet_state='hidden'
+    summary.append([])
+    summary.append(['Totals use reported amounts only; missing amounts are not zero. Daily target = monthly target / Monday-Friday days in that month.'])
+    summary.cell(summary.max_row,1).alignment=Alignment(wrap_text=True,vertical='center')
+    summary.merge_cells(start_row=summary.max_row,start_column=1,end_row=summary.max_row,end_column=12)
+    summary.row_dimensions[summary.max_row].height=32
 
     buf = io.BytesIO()
     wb.save(buf)

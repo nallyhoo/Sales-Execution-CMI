@@ -61,3 +61,46 @@ def road_route(start_lat, start_lon, end_lat, end_lon):
             result=validate_route(payload)
             db.execute('INSERT OR REPLACE INTO routes VALUES (?,?,?)',(key,time.time(),json.dumps(result)))
             return {**result,'cached':False}
+
+def road_distances(points):
+    """Distance-only itinerary request (up to 40 legs), preserving waypoint order."""
+    global LAST_REQUEST
+    if len(points)<2:return []
+    if len(points)>41:raise ValueError('At most 40 legs per request')
+    config=routing_config()
+    if not config['enabled']:raise ValueError('Road routing is not configured')
+    coordinates=';'.join(f'{lon:.6f},{lat:.6f}' for lat,lon in points)
+    key=config['base_url']+'|distance-itinerary-v1|'+coordinates
+    with LOCK:
+        CACHE.parent.mkdir(exist_ok=True)
+        with closing(sqlite3.connect(CACHE)) as db,db:
+            db.execute('CREATE TABLE IF NOT EXISTS distances (key TEXT PRIMARY KEY,saved REAL NOT NULL,result TEXT NOT NULL)')
+            saved=db.execute('SELECT saved,result FROM distances WHERE key=?',(key,)).fetchone()
+            if saved and time.time()-saved[0]<30*86400:return json.loads(saved[1])
+            # Reuse the previously calculated individual routes where all are available.
+            db.execute('CREATE TABLE IF NOT EXISTS routes (key TEXT PRIMARY KEY,saved REAL NOT NULL,result TEXT NOT NULL)')
+            known=[]
+            for a,b in zip(points,points[1:]):
+                if a==b:known.append(0.0);continue
+                pair=f'{a[1]:.6f},{a[0]:.6f};{b[1]:.6f},{b[0]:.6f}'
+                row=db.execute('SELECT saved,result FROM routes WHERE key=?',(config['base_url']+'|'+pair,)).fetchone()
+                known.append(json.loads(row[1])['distance_km'] if row and time.time()-row[0]<30*86400 else None)
+            if all(v is not None for v in known):return known
+            time.sleep(max(0,1.1-(time.monotonic()-LAST_REQUEST)))
+            LAST_REQUEST=time.monotonic()
+            url=config['base_url']+'/route/v1/driving/'+coordinates+'?overview=false&steps=false&continue_straight=false&radiuses='+';'.join(['500']*len(points))
+            try:
+                request=Request(url,headers={'User-Agent':'FieldSalesLocalDashboard/1.0','Accept':'application/json'})
+                with urlopen(request,timeout=8) as response:payload=json.loads(response.read(1_000_000))
+                legs=payload.get('routes',[{}])[0].get('legs',[])
+                snaps=payload.get('waypoints',[])
+                if payload.get('code')!='Ok' or len(legs)!=len(points)-1 or len(snaps)!=len(points):raise ValueError('Incomplete itinerary')
+                if any(not isinstance(w.get('distance'),(int,float)) or not math.isfinite(w['distance']) or not 0<=w['distance']<=500 for w in snaps):raise ValueError('GPS point too far from road')
+                values=[leg.get('distance') for leg in legs]
+                if any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 for v in values):raise ValueError('Invalid distance')
+                result=[v/1000 for v in values]
+                db.execute('INSERT OR REPLACE INTO distances VALUES (?,?,?)',(key,time.time(),json.dumps(result)))
+                return result
+            except Exception:
+                # A failed itinerary never becomes zero; retain any prior valid legs.
+                return known
