@@ -32,6 +32,48 @@ SPLIT='''Date: 18- November -2026
 Remake: Convinced depot
 thanks'''
 class OrderTests(unittest.TestCase):
+    def test_roster_status_includes_days_without_visits(self):
+        import pandas as pd
+        import io
+        from openpyxl import load_workbook
+        from order_reports import roster_coverage,orders_excel_export
+        staff=[dict(employee_id=str(i),salesman=str(i),master_region='2',status='Employee',
+                    responsible_district='Supervisor' if i==5 else '') for i in range(1,7)]
+        links=[dict(employee_id=str(i),sender_id=str(i)) for i in range(1,6)]
+        day='2026-12-14'
+        visits=pd.DataFrame(dict(visit_date=pd.to_datetime([day]*3),sender_id=['1','2','2'],
+                                 salesman=['1','2','2'],region=['2']*3))
+        reports=[dict(sender_id=s,salesman=s,region='2',report_date=day,date_confirmed=True,
+                      submitted_at='2026-12-15') for s in ['1','4','9']]
+        c=roster_coverage(visits,reports,day,'2026-12-15',staff,links,[])
+        self.assertEqual([r['status'] for r in c['rows'][:6]],['submitted','visited','inactive','report_only','exempt','unlinked'])
+        self.assertEqual(len(c['rows']),12)
+        self.assertEqual(len(c['unmatched']),1)
+        wb=load_workbook(io.BytesIO(orders_excel_export([],coverage=c)))
+        self.assertEqual(wb['Roster status'].max_row,13)
+        self.assertEqual(wb['Missing reports'].auto_filter.ref,'A1:G7')
+        self.assertEqual(wb['Missing reports']['E2'].value,2)
+        self.assertEqual(wb['Missing reports']['E3'].value,0)
+
+    def test_missing_sheet_counts_once_per_sender_day_and_accepts_late_reports(self):
+        import io
+        import pandas as pd
+        from openpyxl import load_workbook
+        from order_reports import missing_reports,orders_excel_export
+        visits=pd.DataFrame(dict(visit_date=pd.to_datetime(['2026-12-09']*4+['2026-12-10']),
+            visit_time_local=pd.date_range('2026-12-09',periods=5,freq='h'),
+            sender_id=['1','1','787164012','2','1'],salesman=['Test','Test','Supervisor','Other','Test'],
+            region=['1','1','1','2','1'],master_employee_id=['123','123','','','123']))
+        reports=[dict(sender_id='1',report_date='2026-12-10',date_confirmed=True,submitted_at='2026-12-11'),
+                 dict(sender_id='1',report_date=None,date_confirmed=False)]
+        missing=missing_reports(visits,reports,'2026-12-09','2026-12-10','1','123')
+        self.assertEqual([(r['day'],r['visits']) for r in missing],[('2026-12-09',2)])
+        self.assertEqual(len(missing_reports(visits,reports,'2026-12-09','2026-12-10')),2)
+        sheet=load_workbook(io.BytesIO(orders_excel_export([],missing=missing)))['Missing reports']
+        self.assertEqual(sheet['D2'].value,'123')
+        self.assertEqual(sheet['E2'].value,2)
+        self.assertEqual(sheet.auto_filter.ref,'A1:G2')
+
     def test_example_and_late_date(self):
         row=parse_summary(EXAMPLE,datetime(2026,11,19,0,30))
         self.assertEqual(row['report_date'],'2026-11-18');self.assertTrue(row['late'])
@@ -152,3 +194,9 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(rows[1][:9], ('2026-11-18', '1', 'Chheng Sokrong', 'EMP001', 13, 0, 2, 'Convinced depot to buy pipe', '2026-11-19 00:30'))
         self.assertEqual(rows[2][:9], ('Unknown', '02', "'=CMD()", None, None, None, None, None, '2026-11-19 08:15'))
         self.assertEqual(rows[3][0], 'Total')
+
+    def test_short_month_year_and_khmer_date_formats(self):
+        from order_reports import report_date
+        self.assertEqual(report_date('Date: 09-Dec-26\nZone:2'), '2026-12-09')
+        self.assertEqual(report_date('Date: ថ្ងៃទី 09 ខែ 12 ឆ្នាំ2026'), '2026-12-09')
+        self.assertIsNone(report_date('Date :\xa0\xa0 00-Dec-2026'))

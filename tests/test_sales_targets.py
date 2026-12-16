@@ -64,3 +64,26 @@ class TargetTests(unittest.TestCase):
         self.assertEqual([s.title for s in wb if s.sheet_state=='visible'],['Summary','Orders'])
         for name in ['Target comparison','Target inputs','Product totals']:
             self.assertEqual(wb[name].sheet_state,'hidden')
+
+    def test_overall_and_region_pool_targets_and_salesman_dash(self):
+        t = {
+            ('2026-12', '1', 'CRT'): {'month': '2026-12', 'employee_id': '1', 'region': '1', 'product': 'CRT', 'unit': 'pcs', 'monthly_target': '23000'},
+            ('2026-12', '1', 'TPP'): {'month': '2026-12', 'employee_id': '1', 'region': '1', 'product': 'TPP', 'unit': 'USD', 'monthly_target': '2300'},
+            ('2026-12', '2', 'CRT'): {'month': '2026-12', 'employee_id': '2', 'region': '1', 'product': 'CRT', 'unit': 'pcs', 'monthly_target': '46000'},
+            ('2026-12', '3', 'TPP'): {'month': '2026-12', 'employee_id': '3', 'region': '2', 'product': 'TPP', 'unit': 'USD', 'monthly_target': '2300'},
+        }
+        rows = [
+            {'employee_id': '1', 'salesman': 'Submitted', 'region': '1', 'report_date': '2026-12-03', 'date_confirmed': True, 'crt_pcs': 500, 'tpp_usd': 50},
+            {'employee_id': '', 'salesman': 'Unlinked', 'region': '1', 'report_date': '2026-12-03', 'date_confirmed': True, 'crt_pcs': None, 'tpp_usd': None},
+        ]
+        wb = load_workbook(io.BytesIO(orders_excel_export(rows, '2026-12-03', '2026-12-03', t)))
+        tc = wb['Target comparison']
+        # Row 2 = Overall: sums all regions in targets (1000+2000 CRT, 100+100 TPP)
+        self.assertEqual(tc['F2'].value, 3000.0)
+        self.assertEqual(tc['G2'].value, 200.0)
+        # Row 3 = Region 1: sums all Region 1 targets (1000+2000 CRT, 100 TPP)
+        self.assertEqual(tc['F3'].value, 3000.0)
+        self.assertEqual(tc['G3'].value, 100.0)
+        # Salesman 'Unlinked' has '-' for missing actuals and missing targets
+        unlinked_row = next(r for r in range(2, tc.max_row + 1) if tc.cell(r, 1).value == 'Salesman' and tc.cell(r, 2).value == 'Unlinked')
+        self.assertEqual((tc.cell(unlinked_row, 4).value, tc.cell(unlinked_row, 5).value, tc.cell(unlinked_row, 6).value, tc.cell(unlinked_row, 7).value), ('-', '-', '-', '-'))

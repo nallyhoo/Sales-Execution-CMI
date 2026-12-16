@@ -437,14 +437,22 @@ def _load_orders(start: date | None = None, end: date | None = None):
     return start, end, rows
 
 
+def order_coverage(start,end,rows):
+    from order_reports import roster_coverage
+    from team_tracking import read_csv
+    _,_,visits,_=source_data('database')
+    result=roster_coverage(visits,rows,start,end,read_csv('salesman_master.csv'),
+                           read_csv('employees.csv'),read_csv('report_exempt_supervisors.csv'))
+    exempt={s for p in result['rows'] if p['status']=='exempt' for s in p['sender_id'].split(', ')}
+    for row in rows:
+        if row['sender_id'] in exempt:row['is_supervisor']=True
+    return result
+
+
 @app.get('/api/orders')
 def daily_orders(start: date | None = None, end: date | None = None):
     start, end, rows = _load_orders(start, end)
-    coverage = None
-    if start == end:
-        from order_reports import submission_coverage
-        _, _, visit_rows, _ = source_data('database')
-        coverage = submission_coverage(visit_rows, rows, start.isoformat())
+    coverage = order_coverage(start,end,rows)
     return {'rows':rows,'coverage':coverage,'today':today().isoformat(), 'start':start.isoformat(),'end':end.isoformat()}
 
 
@@ -459,7 +467,11 @@ def export_orders(start: date | None = None, end: date | None = None, region: st
         and (not review or r.get('issues'))
         and (not q or q in f"{r.get('master_salesman','')} {r.get('salesman','')} {r.get('reported_name','')} {r.get('employee_id','')}".lower())
     ]
-    payload = orders_excel_export(filtered_rows, start=start.isoformat(), end=end.isoformat())
+    coverage=order_coverage(start,end,rows)
+    for key in ('rows','unmatched'):
+        coverage[key]=[r for r in coverage[key] if (not region or r['region']==region)
+                       and q in (r['salesman']+' '+r['employee_id']).lower()]
+    payload = orders_excel_export(filtered_rows, start=start.isoformat(), end=end.isoformat(),coverage=coverage)
     filename = f'order_reports_{start.isoformat()}_to_{end.isoformat()}.xlsx'
     return Response(
         payload,

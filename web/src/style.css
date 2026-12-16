@@ -35,3 +35,11 @@
 .note-close{position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
 .note-close:hover{background:rgba(0,0,0,.07)}
 .note-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.roster-check{margin:20px 0;padding:0 20px 16px}
+.roster-check .card-head{padding:20px 0;flex-wrap:wrap;gap:12px}
+.roster-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.roster-options button{display:grid;align-content:start;gap:5px;text-align:left;padding:12px;background:white;border:1px solid #dde6df;border-left:4px solid var(--status-color);border-radius:8px;color:#334b42;font:inherit;font-size:13px;cursor:pointer}
+.roster-options strong{font-size:22px;color:var(--status-color)}
+.roster-options button:hover,.roster-options button[aria-pressed=true]{background:#f0f5f1;outline:1px solid var(--status-color)}
+.roster-check details{margin-top:15px;font-size:14px}
+.roster-check summary{cursor:pointer}

@@ -84,6 +84,28 @@ def comparison(rows,start,end,targets):
                           'rate':float(rate) if rate is not None else None,'status':status}
     return results
 
+
+def all_targets_summary(start,end,targets,region=None):
+    """Sum daily and period targets across all employees in targets (optionally filtered by region)."""
+    dates=weekdays(date.fromisoformat(start),date.fromisoformat(end))
+    pacing_dates=dates or [date.fromisoformat(start)]
+    months=sorted({d.strftime('%Y-%m') for d in pacing_dates})
+    results={}
+    for product in ('CRT','TPP'):
+        period_total=Decimal(0);daily_pacing=Decimal(0);found=False
+        for (month,_emp_id,prod),record in targets.items():
+            if prod!=product or month not in months:continue
+            if region is not None and str(record.get('region') or '')!=str(region):continue
+            found=True
+            month_days=[d for d in dates if d.strftime('%Y-%m')==month]
+            month_pacing=[d for d in pacing_dates if d.strftime('%Y-%m')==month]
+            daily=Decimal(record['monthly_target'])/month_weekdays(month_pacing[0])
+            period_total+=daily*len(month_days)
+            daily_pacing+=daily*len(month_pacing)
+        results[product]={'period_target':float(period_total) if found else None,
+                          'daily_target':float(daily_pacing/len(pacing_dates)) if found else None}
+    return results
+
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description='Import monthly sales targets, keyed by employee ID.')
