@@ -37,7 +37,7 @@ function RosterStatus({coverage,region,search}){
   <div className="roster-options">{Object.entries(coverage.labels).map(([code,label])=>
    <button type="button" key={code} aria-pressed={filter===code} style={{'--status-color':colors[code]}} onClick={()=>setFilter(filter===code?'':code)}>
    <strong>{staff.filter(r=>r.status===code).length}</strong>{label}</button>)}</div>
-  <DismissibleNote className="depot-help">Current roster for each calendar day, including weekends. Check sync, leave and late posts before following up. Unlinked employees are excluded from missing counts. Status buttons filter this table only. Excel includes all statuses for your region and search.</DismissibleNote>
+  <DismissibleNote className="depot-help">Roster by employment dates for each calendar day, including weekends. Check sync, leave and late posts before following up. Unlinked employees are excluded from missing counts. Status buttons filter this table only. Excel includes all statuses for your region and search.</DismissibleNote>
   <StatusTable rows={shown}/>
   <details><summary>Unmatched Telegram accounts ({other.length}) · excluded from roster counts</summary><StatusTable rows={other}/></details>
  </article>

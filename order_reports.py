@@ -219,7 +219,7 @@ def roster_coverage(visits,reports,start,end,roster,links,supervisors):
     """One employee per calendar day. Keep unmapped senders outside roster counts."""
     from collections import defaultdict, Counter
     import pandas as pd
-    staff={r['employee_id']:r for r in roster if r['status']=='Employee' and r['employee_id']}
+    staff={r['employee_id']:r for r in roster if r['status'] in ('Employee','Resigned') and r['employee_id']}
     accounts=defaultdict(list)
     for link in links:
         if link['employee_id'] in staff and link['sender_id']:
@@ -240,13 +240,15 @@ def roster_coverage(visits,reports,start,end,roster,links,supervisors):
         submitted.add(key)
         activity[key]=(r['salesman'],str(r['region']))
     rows=[]
+    days=[stamp.date().isoformat() for stamp in pd.date_range(start,end)]
     for employee,person in staff.items():
         ids=accounts[employee]
         name=person['salesman']
         exempt=person.get('responsible_district','').lower().startswith('supervisor') or any(
             report_supervisor(s,name,supervisors) for s in ids or [''])
-        for stamp in pd.date_range(start,end):
-            day=stamp.date().isoformat()
+        for day in days:
+            if person.get('start_date') and day<person['start_date']:continue
+            if person.get('resigned_on') and day>=person['resigned_on']:continue
             n=sum(counts[day,s] for s in ids)
             sent=any((day,s) in submitted for s in ids)
             if exempt:status='exempt'
@@ -598,7 +600,7 @@ def orders_excel_export(rows, start=None, end=None, targets=None, missing=None, 
         style_header(summary,summary.max_row,2)
         for code,label in STATUS_LABELS.items():
             summary.append([label,counts[code]])
-        summary.append(['Current roster for every selected calendar day. Unmatched Telegram accounts are listed separately.'])
+        summary.append(['Roster by calendar day using available employment dates. Unmatched Telegram accounts are listed separately.'])
         missing=[r for r in coverage['rows'] if r['status'] in ('visited','inactive')]
         for title,records in [('Roster status',coverage['rows']),('Unmatched accounts',coverage['unmatched'])]:
             tab=wb.create_sheet(title)

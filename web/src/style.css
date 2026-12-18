@@ -43,3 +43,19 @@
 .roster-options button:hover,.roster-options button[aria-pressed=true]{background:#f0f5f1;outline:1px solid var(--status-color)}
 .roster-check details{margin-top:15px;font-size:14px}
 .roster-check summary{cursor:pointer}
+.master-tools,.master-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.master-tools{justify-content:space-between;padding:16px 0}
+.master-page article .master-tools{padding:18px 22px}
+.master-tabs button{border:1px solid #d8e5df;border-radius:8px;background:white;padding:10px 14px;color:#34554b;font:inherit;cursor:pointer}
+.master-tabs b{margin-left:6px}
+.master-tabs button[aria-pressed=true],.master-page>.master-tools>.button,.master-editor .button{background:#1c695b;color:white}
+.master-editor{border:0;border-radius:16px;width:min(530px,94vw);max-height:92vh;padding:4px 24px;color:#253f36;box-shadow:0 15px 70px #102e2955;margin:auto}
+.master-editor::backdrop{background:#102e2966}
+.master-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.master-fields .wide{grid-column:1/-1}
+.master-fields label{display:block;font-size:14px;font-weight:600}
+.master-fields input:not([type=checkbox]),.master-fields select,.master-page .master-tools select{display:block;padding:10px;border:1px solid #cfddd6;border-radius:6px;background:white;color:inherit;font:inherit}
+.master-fields input:not([type=checkbox]),.master-fields select{margin-top:6px;width:100%}
+.master-fields small{display:block;color:#567268;font-weight:400;margin-top:5px}
+.master-fields input[readonly]{opacity:.65}
+.master-fields label+label{margin-top:0}

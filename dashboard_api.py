@@ -18,6 +18,7 @@ from dashboard_sync import SyncRunner, tick_sync
 from daily_depot import daily_rows, daily_summary
 from salesman_reference import reference_version
 from trip_batch import TripBatch
+from salesman_master_api import router as master_router
 trip_batch=TripBatch()
 
 runner = SyncRunner()
@@ -51,6 +52,7 @@ async def lifespan(app):
     thread.join(timeout=6)
 
 app = FastAPI(title='Field Sales', lifespan=lifespan)
+app.include_router(master_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost', 'testserver'])
 
 @app.middleware('http')
